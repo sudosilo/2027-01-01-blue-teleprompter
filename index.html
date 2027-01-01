@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BLUE PHONE BUILD v1 -->
+<!-- BLUE PHONE BUILD v2 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -23,7 +23,14 @@ header{flex:none;border-bottom:3px solid var(--ink);background:var(--pale);paddi
 #clock{text-align:right;font-size:12px;line-height:1.35;font-variant-numeric:tabular-nums}
 #clock b{display:block;font-size:17px}
 .row{display:grid;gap:8px;margin-top:8px}
-.r1{grid-template-columns:1fr 2fr 1fr}
+.r1{grid-template-columns:1fr 1.6fr 1fr 1fr}
+/* BLUE PHONE EDIT v2 recording */
+#rec{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;border-color:var(--blue);color:var(--blue);height:48px}
+#rec small{font-size:12px;font-variant-numeric:tabular-nums}
+#rec[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+#cam{position:absolute;right:8px;top:4px;height:calc(var(--line) - 6px);max-width:45%;border:2px solid var(--blue);border-radius:8px;background:var(--pale);transform:scaleX(-1);z-index:3;pointer-events:none}
+#note{position:absolute;left:10px;right:10px;bottom:10px;z-index:4;background:#fff;border:3px solid var(--blue);border-radius:10px;padding:10px;font-size:15px;line-height:1.4;font-weight:600;pointer-events:none}
+.take{display:grid;grid-template-columns:1.5fr 1fr;gap:8px;border-bottom:1px solid #b8c4de;padding-bottom:10px}.take p{grid-column:1/-1}
 .r2{grid-template-columns:1fr 1fr 1fr 1fr 1fr}
 .r2 button{min-height:44px;font-size:13px}
 #go{background:var(--blue);color:#fff;font-size:20px}
@@ -72,17 +79,18 @@ textarea{flex:1;min-height:0;width:100%;font:16px/1.5 Verdana,sans-serif;border:
 <div id="app">
 <header>
  <div class="top"><button id="menuBtn" aria-label="Menu"><i></i></button><div id="title"></div><div id="clock"><b id="el">0:00</b><span id="left"></span></div></div>
- <div class="row r1"><button id="back">Back</button><button id="go">GO</button><button id="next">Next</button></div>
+ <div class="row r1"><button id="back">Back</button><button id="go">GO</button><button id="next">Next</button><button id="rec">REC</button></div>
  <div class="row r2"><button id="slow">Slower</button><div id="pace"></div><button id="fast">Faster</button><button id="small" aria-label="Smaller text">A&minus;</button><button id="big" aria-label="Bigger text">A+</button></div>
  <div id="bar"><i></i></div>
 </header>
-<div id="wrap"><div id="mark"></div><div id="stage"><div id="text"></div></div></div>
+<div id="wrap"><video id="cam" muted playsinline hidden></video><div id="note" role="status" hidden></div><div id="mark"></div><div id="stage"><div id="text"></div></div></div>
 <div id="foot"></div>
 </div>
 <div id="shade" hidden></div>
 <nav id="menu" hidden aria-label="Menu">
  <button id="close">Close</button>
  <details open><summary>Chapters</summary><div class="in" id="chaps"></div></details>
+ <details><summary>Recordings</summary><div class="in" id="takes"></div></details>
  <details><summary>Length</summary><div class="in"><button class="pick" id="long">Long version</button><button class="pick" id="short">Short version</button><p id="lens"></p></div></details>
  <details><summary>Talk breaks</summary><div class="in"><button class="pick" id="stops">Stop at every talk break</button><p>When it stops, talk as long as you want, then tap GO.</p></div></details>
  <details><summary>Screen</summary><div class="in"><button class="pick" id="full">Full screen</button><button class="pick" id="flip">Mirror for glass</button></div></details>
@@ -147,7 +155,7 @@ function menu(){var b=blocks[cur];shown=b?b.c:0;var box=$('chaps');box.textConte
  $('lens').textContent='Long runs about '+sum(true)+'. Short runs about '+sum(false)+'. That counts one minute for each talk break.'}
 function openMenu(o){if(o){stop();menu()}$('menu').hidden=$('shade').hidden=!o;if(o){var on=$('chaps').querySelector('.on');if(on)on.scrollIntoView({block:'center'})}}
 function save(){put('place',here());put('clock',clock);put('set',set)}
-function awake(on){if(on&&!lock&&navigator.wakeLock)navigator.wakeLock.request('screen').then(function(l){lock=l;l.addEventListener('release',function(){lock=null})}).catch(function(){});else if(!on&&lock){lock.release();lock=null}}
+function awake(on){if(on&&!lock&&navigator.wakeLock)navigator.wakeLock.request('screen').then(function(l){lock=l;l.addEventListener('release',function(){lock=null})}).catch(function(){});else if(!on&&lock&&!window.tpRecording){lock.release();lock=null}}
 function start(){var b=blocks[cur],n=blocks[cur+1];if(b&&b.t==='talk'&&pos>=b.y-1){skip=cur;if(n)jump(n.y)}
  talking=false;if(pos>=stage.scrollHeight-stage.clientHeight-1)jump(0);playing=true;awake(true);tPrev=0;paint()}
 function stop(){playing=talking=false;awake(false);save();paint()}
@@ -190,6 +198,7 @@ document.addEventListener('keydown',function(e){if(!$('edit').hidden||!$('menu')
  var k=e.key;if(k===' '||k==='Enter'){if(e.target.tagName==='BUTTON')return;toggle()}else if(k==='ArrowRight'||k==='PageDown')chapter(1);else if(k==='ArrowLeft'||k==='PageUp')chapter(-1);else if(k==='ArrowUp')pace(5);else if(k==='ArrowDown')pace(-5);else return;e.preventDefault()});
 document.addEventListener('visibilitychange',function(){if(document.hidden){if(playing||talking)stop()}else tPrev=0});
 window.addEventListener('pagehide',save);
+window.addEventListener('tp-rec',function(){awake(window.tpRecording||playing)}); // BLUE PHONE EDIT v2
 var rz;window.addEventListener('resize',function(){var p=here();clearTimeout(rz);rz=setTimeout(function(){layout(p)},80)});
 flip();render(get('place',null)||{c:0,l:-1});
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){layout(here())});
@@ -197,5 +206,6 @@ requestAnimationFrame(frame);
 window.__p=function(){return{pos:pos,cur:cur,playing:playing,talking:talking,clock:clock,b:blocks[cur]&&{c:blocks[cur].c,l:blocks[cur].l,t:blocks[cur].t},left:left(),n:chapters.length}};
 })();
 </script>
+<script src="2027-01-01-blue-teleprompter-v2-record.js"></script>
 </body>
 </html>

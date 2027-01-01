@@ -110,6 +110,7 @@ textarea{flex:1;min-height:0;width:100%;font:16px/1.5 Verdana,sans-serif;border:
  <details><summary>Screen</summary><div class="in"><button class="pick" id="full">Full screen</button><button class="pick" id="flip">Mirror for glass</button></div></details>
  <details><summary>More script tools</summary><div class="in"><button id="undo">Undo last script change</button><button id="ed1">Edit this chapter as text</button><button id="edAll">Edit the whole script</button><button id="orig">Put the original back</button></div></details>
  <button id="over">Start over from the top</button>
+  <div id="mtgSealContainer"></div>
 </nav>
 <div id="fix" hidden><div class="two"><button id="fixCancel">Cancel</button><button id="fixSave">Save</button></div><p>Tap a line to change it. Cut drops it. Nothing changes until you tap Save.</p><div id="rows"></div></div>
 <div id="edit" hidden><div class="two"><button id="cancel">Cancel</button><button id="save2">Add to end</button><button id="save">Save</button></div><p id="hint">One sentence per line. Start a line with # for a chapter, &gt; for a talk break, + for long version only.</p><textarea id="ta" spellcheck="true" aria-label="Script text"></textarea></div>
@@ -248,5 +249,6 @@ window.__p=function(){return{pos:pos,cur:cur,playing:playing,talking:talking,clo
 })();
 </script>
 <script src="2027-01-01-blue-teleprompter-v2-record.js"></script>
+<script src="https://2026-10-30-orange-scores.vercel.app/mtg-footer-v1.js" defer></script>
 </body>
 </html>
